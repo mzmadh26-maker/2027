@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 - منى MY HOME</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #3b0a18 0%, #160409 65%, #0c0205 100%);
+      color: #f8e8d8;
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      text-align: center;
+    }
+
+    canvas#bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .section {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* 1. Countdown */
+    .year-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 4.5rem;
+      color: #e8cfa0;
+      letter-spacing: 6px;
+      text-shadow: 0 0 25px rgba(232, 207, 160, 0.35);
+    }
+    .sub-en {
+      font-family: 'Playfair Display', serif;
+      letter-spacing: 5px;
+      font-size: 0.9rem;
+      color: #d8c3a5;
+      margin-bottom: 18px;
+    }
+    .countdown-title {
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      margin-bottom: 24px;
+    }
+    .timer {
+      display: flex;
+      gap: 12px;
+      direction: ltr;
+      margin-bottom: 24px;
+    }
+    .time-box {
+      background: rgba(65, 14, 29, 0.75);
+      border: 1px solid rgba(232, 207, 160, 0.35);
+      border-radius: 12px;
+      width: 72px;
+      padding: 14px 6px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .time-box span {
+      display: block;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #fff5e8;
+    }
+    .time-box small {
+      color: #c8b096;
+      font-size: 0.75rem;
+    }
+
+    /* 2. Happy New Year */
+    .hny-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem;
+      color: #fff;
+      margin-bottom: 10px;
+      animation: fadeUp 1.2s ease;
+    }
+    .her-name {
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      color: #e8cfa0;
+      margin-bottom: 40px;
+      animation: fadeUp 1.6s ease;
+    }
+
+    /* 3. Envelope */
+    .envelope-wrap {
+      cursor: pointer;
+      margin: 20px auto 12px;
+      transition: transform 0.3s;
+    }
+    .envelope-wrap:hover { transform: scale(1.05); }
+    .envelope {
+      width: 240px;
+      height: 155px;
+      background: #7b122a;
+      border-radius: 10px;
+      position: relative;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+      overflow: hidden;
+      border: 1px solid #a02541;
+    }
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 120px solid transparent;
+      border-right: 120px solid transparent;
+      border-top: 90px solid #f5e9db;
+      transform-origin: top;
+      transition: transform 0.6s ease;
+      z-index: 2;
+    }
+    .seal {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 44px;
+      background: radial-gradient(circle, #d4a657, #9c722c);
+      border-radius: 50%;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      color: #4f0919;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+    .tap-hint {
+      color: #d8c3a5;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+
+    /* 4. Letter */
+    .letter-card {
+      background: #f5ebdf;
+      color: #3a1a20;
+      max-width: 460px;
+      width: 100%;
+      padding: 36px 28px;
+      border-radius: 14px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      text-align: right;
+      line-height: 2;
+      font-family: 'Amiri', serif;
+      font-size: 1.3rem;
+      margin: 20px auto;
+      animation: fadeUp 0.9s ease;
+    }
+    .letter-card::before {
+      content: "";
+      position: absolute;
+      top: 18px;
+      left: -12px;
+      width: 110px;
+      height: 20px;
+      background: #7b122a;
+      transform: rotate(-32deg);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.25);
+    }
+    .letter-card .sig {
+      text-align: left;
+      margin-top: 18px;
+      font-weight: 700;
+      color: #7b122a;
+    }
+
+    /* 5. Memories */
+    .memories-title {
+      font-family: 'Amiri', serif;
+      font-size: 2.3rem;
+      color: #f8e8d8;
+      margin: 50px 0 18px;
+    }
+    .string-line {
+      width: 100%;
+      max-width: 920px;
+      height: 2px;
+      background: #b8986b;
+      margin-bottom: -14px;
+      position: relative;
+    }
+    .gallery {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      padding: 25px 15px 35px;
+      max-width: 100%;
+      scroll-snap-type: x mandatory;
+    }
+    .polaroid {
+      flex: 0 0 230px;
+      background: #f9f3eb;
+      padding: 12px 12px 34px;
+      border-radius: 4px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.55);
+      scroll-snap-align: center;
+      position: relative;
+      transform: rotate(-1.5deg);
+      transition: transform 0.3s;
+    }
+    .polaroid:nth-child(even) { transform: rotate(2deg); }
+    .polaroid:hover { transform: scale(1.04) rotate(0deg); }
+    .polaroid::before {
+      content: "";
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 22px;
+      background: #c9a36a;
+      border-radius: 3px;
+    }
+    .polaroid img {
+      width: 100%;
+      height: 270px;
+      object-fit: cover;
+      border-radius: 2px;
+      display: block;
+    }
+    .polaroid p {
+      font-family: 'Playfair Display', serif;
+      color: #3a1a20;
+      margin-top: 10px;
+      font-size: 1rem;
+    }
+
+    /* 6. One Last Thing */
+    .last-label {
+      font-size: 0.78rem;
+      letter-spacing: 4px;
+      color: #c8b096;
+      margin-top: 40px;
+    }
+    .last-question {
+      font-family: 'Amiri', serif;
+      font-size: 2.3rem;
+      margin: 12px 0 24px;
+    }
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-height: 120px;
+    }
+    .btn-yes {
+      background: linear-gradient(135deg, #e8cfa0, #c89d54);
+      color: #2b0912;
+      border: none;
+      padding: 12px 44px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(232, 207, 160, 0.3);
+      transition: transform 0.25s;
+    }
+    .btn-no {
+      background: transparent;
+      color: #e8d6c4;
+      border: 1px dashed rgba(232, 207, 160, 0.45);
+      padding: 8px 28px;
+      border-radius: 999px;
+      font-family: 'Cairo', sans-serif;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .funny-msg {
+      color: #e8cfa0;
+      font-size: 0.95rem;
+      min-height: 24px;
+    }
+
+    /* Music Button */
+    #musicBtn {
+      position: fixed;
+      bottom: 18px;
+      left: 18px;
+      z-index: 99;
+      background: rgba(65, 14, 29, 0.85);
+      color: #e8cfa0;
+      border: 1px solid rgba(232, 207, 160, 0.4);
+      border-radius: 50%;
+      width: 46px;
+      height: 46px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      transition: 0.3s;
+    }
+    #musicBtn:hover { background: rgba(123, 18, 42, 0.95); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="Carol of the Bells (Christmas Piano Cover).mp3" autoplay loop></audio>
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Step 1: Countdown (Locked until Jan 1, 2027) -->
+  <section id="step1" class="section">
+    <div class="year-title">2027</div>
+    <div class="sub-en">NEW YEAR</div>
+    <div class="countdown-title">العد التنازلي</div>
+    <div class="timer">
+      <div class="time-box"><span id="days">00</span><small>يوم</small></div>
+      <div class="time-box"><span id="hours">00</span><small>ساعة</small></div>
+      <div class="time-box"><span id="minutes">00</span><small>دقيقة</small></div>
+      <div class="time-box"><span id="seconds">00</span><small>ثانية</small></div>
+    </div>
+    <p style="color:#c8b096; font-size:0.95rem;">الهدية مقفولة وهتفتح ليلة 31 ديسمبر الساعة 12 بالظبط ✨</p>
+  </section>
+
+  <!-- Step 2: Surprise, Envelope, Letter, Memories, Question -->
+  <section id="step2" class="section hidden" style="justify-content: flex-start; padding-top: 60px;">
+    <h1 class="hny-title">Happy New Year</h1>
+    <div class="her-name">منى MY HOME</div>
+
+    <!-- Envelope -->
+    <div id="envelopeBox" class="envelope-wrap" onclick="openLetter()">
+      <div class="envelope">
+        <div class="flap" id="flap"></div>
+        <div class="seal">❤</div>
+      </div>
+      <div class="tap-hint">دوس على الظرف</div>
+    </div>
+
+    <!-- Letter -->
+    <div id="letterBox" class="letter-card hidden">
+      <p><strong>منى MY HOME،</strong></p>
+      <p>
+        السنة دي جريت بسرعة، بس أحلى ما فيها إنك كنتي فيها.<br>
+        شكراً على كل خروجة وكل ضحكة، وعلى كل مرة قلتيلي «هتعدي».. وعدّت.<br>
+        السنة الجاية عندي ليا خطط كتير، وإنتي في كل واحدة منهم.
+        كل سنة وانتي معايا وكل سنة وانتي أجمل حاجة حصلتلي في حياتي ونفسي السنة الجديدة تكون مليانة ضحك وفرحة ونجاح ليكي ونفضل مع بعض ونعيش فيها أحلى ذكريات سوا انتي مش مجرد شخص في حياتي انتي بقيتي جزء كبير من قلبي ومن يومي ومن كل حاجة حلوة فيه وبتمنى أفضل أشوف ضحكتك وأكون سبب في سعادتك وأفضل جنبك في كل لحظة حلوة وصعبة بحبك أوي يا منى وربنا يخليكي ليا وما يحرمنيش منك وتكون كل سنيننا الجاية مع بعض يا أجمل بداية وأحلى نصيب في حياتي ❤️🫂😘
+      </p>
+      <div class="sig">بحبك ❤️</div>
+    </div>
+
+    <!-- Memories -->
+    <h2 class="memories-title">ذكريات السنة</h2>
+    <div class="string-line"></div>
+    <div class="gallery">
+      <div class="polaroid">
+        <img src="1.jpeg" alt="Memory 1">
+        <p>أحلى ضحكة ❤️</p>
+      </div>
+      <div class="polaroid">
+        <img src="2.jpeg" alt="Memory 2">
+        <p>سوا دايماً</p>
+      </div>
+      <div class="polaroid">
+        <img src="3.jpeg" alt="Memory 3">
+        <p>أجمل لحظاتنا</p>
+      </div>
+      <div class="polaroid">
+        <img src="4.jpeg" alt="Memory 4">
+        <p>MONA MY HOME</p>
+      </div>
+    </div>
+
+    <!-- One Last Thing -->
+    <div class="last-label">ONE LAST THING</div>
+    <h2 class="last-question">نكمّل 2027 سوا؟</h2>
+    <div class="btn-group">
+      <button id="yesBtn" class="btn-yes" type="button" onclick="sayYes()">أكيد</button>
+      <div id="funnyMsg" class="funny-msg"></div>
+      <button id="noBtn" class="btn-no" type="button" onclick="sayNo()">هفكر</button>
+    </div>
+    <p id="finalMsg" style="margin:20px 0 60px; font-family:'Amiri',serif; font-size:1.7rem; color:#e8cfa0;"></p>
+  </section>
+
+  <!-- Music Toggle Button (Visible from start) -->
+  <button id="musicBtn" type="button" onclick="toggleMusic()">🔊</button>
+
+  <script>
+    // Stars + Falling Snow background
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let snowflakes = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      stars = Array.from({ length: 100 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.4 + 0.3,
+        a: Math.random()
+      }));
+      snowflakes = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.2 + 0.8,
+        speedY: Math.random() * 0.9 + 0.35,
+        speedX: (Math.random() - 0.5) * 0.4,
+        opacity: Math.random() * 0.55 + 0.35
+      }));
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawBackground() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Stars
+      for (const s of stars) {
+        s.a += (Math.random() - 0.5) * 0.04;
+        s.a = Math.max(0.2, Math.min(1, s.a));
+        ctx.fillStyle = `rgba(255, 240, 220, ${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Falling Snow
+      for (const f of snowflakes) {
+        f.y += f.speedY;
+        f.x += f.speedX + Math.sin(f.y * 0.015) * 0.25;
+
+        if (f.y > canvas.height + 5) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+        if (f.x > canvas.width + 5) f.x = -5;
+        if (f.x < -5) f.x = canvas.width + 5;
+
+        ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(drawBackground);
+    }
+    drawBackground();
+
+    // Auto-play music on load (with fallback on first tap/click)
+    const music = document.getElementById('bgMusic');
+    const musicBtn = document.getElementById('musicBtn');
+    music.volume = 0.5;
+
+    function startMusic() {
+      music.play().then(() => {
+        musicBtn.textContent = '🔊';
+      }).catch(() => {
+        musicBtn.textContent = '🔇';
+      });
+    }
+
+    window.addEventListener('load', startMusic);
+
+    document.addEventListener('click', function unlockAudio(e) {
+      if (e.target.id === 'musicBtn') return;
+      if (music.paused) {
+        startMusic();
+      }
+    }, { once: true });
+
+    function toggleMusic() {
+      if (music.paused) {
+        music.play();
+        musicBtn.textContent = '🔊';
+      } else {
+        music.pause();
+        musicBtn.textContent = '🔇';
+      }
+    }
+
+    // Countdown to Jan 1, 2027 00:00:00
+    const target = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    let timer;
+
+    function updateTimer() {
+      const now = Date.now();
+      const diff = target - now;
+      if (diff <= 0) {
+        if (timer) clearInterval(timer);
+        openSurprise();
+        return;
+      }
+      document.getElementById('days').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    }
+    updateTimer();
+    timer = setInterval(updateTimer, 1000);
+
+    function openSurprise() {
+      if (Date.now() < target) return; // مقفول لحد ما العد التنازلي يخلص
+      document.getElementById('step1').classList.add('hidden');
+      document.getElementById('step2').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (music.paused) startMusic();
+    }
+
+    function openLetter() {
+      if (music.paused) startMusic();
+      document.getElementById('flap').style.transform = 'rotateX(180deg)';
+      setTimeout(() => {
+        document.getElementById('envelopeBox').classList.add('hidden');
+        document.getElementById('letterBox').classList.remove('hidden');
+      }, 450);
+    }
+
+    let noClicks = 0;
+    const msgs = [
+      "مفيش تفكير في الموضوع ده",
+      "الإجابة التانية أسهل على فكرة",
+      "خلاص.. الزرار استقال"
+    ];
+    function sayNo() {
+      const funny = document.getElementById('funnyMsg');
+      const noBtn = document.getElementById('noBtn');
+      const yesBtn = document.getElementById('yesBtn');
+      if (noClicks < msgs.length) {
+        funny.textContent = msgs[noClicks];
+        yesBtn.style.transform = `scale(${1 + (noClicks + 1) * 0.14})`;
+        noClicks++;
+        if (noClicks === msgs.length) {
+          noBtn.style.display = 'none';
+        }
+      }
+    }
+
+    function sayYes() {
+      document.getElementById('finalMsg').textContent = "كل سنة وإنتي منوّرة حياتي يا منى MY HOME ❤️✨";
+      document.getElementById('noBtn').style.display = 'none';
+      document.getElementById('funnyMsg').textContent = "";
+    }
+  </script>
+</body>
+</html>
